@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 
 test.describe("/privacy", () => {
-  test("renders the DRAFT policy, noindex, with this site's services", async ({
+  test("renders the final policy, indexable, with this site's services", async ({
     page,
   }) => {
     const response = await page.goto("/privacy", {
@@ -11,11 +11,8 @@ test.describe("/privacy", () => {
     await expect(page).toHaveTitle(
       "Privacy Policy | 1836 Digital Investment Group",
     );
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
-      "content",
-      "noindex",
-    );
-    await expect(page.getByTestId("privacy-draft")).toBeVisible();
+    await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+    await expect(page.getByTestId("privacy-draft")).toHaveCount(0);
     await expect(
       page.getByRole("heading", { level: 1, name: "Privacy Policy" }),
     ).toBeVisible();
@@ -61,6 +58,25 @@ test.describe("/privacy", () => {
     await expect(page.locator("main, [role=main]")).toHaveCount(1);
     await expect(page.locator("main, [role=main]").first()).toBeVisible();
     await expect(page.locator("main article")).toHaveCount(1);
+  });
+
+  test("carries the lawyer's three wording edits (12-10 review)", async ({
+    page,
+  }) => {
+    await page.goto("/privacy", { waitUntil: "domcontentloaded" });
+    const text = (await page.locator("article").innerText()).replace(
+      /\s+/g,
+      " ",
+    );
+    expect(text).toContain(
+      "This policy generally explains what information the site collects, why, who else receives it, and some of the choices you have.",
+    );
+    expect(text).toContain(
+      "We do not sell your personal information, nor do we knowingly provide it to anyone other than as described herein.",
+    );
+    expect(text).toContain(
+      "over time and across different websites. We do not control these service providers but the following is what we understand about their policies and practices.",
+    );
   });
 
   test("is the only page that asks not to be indexed", async ({ page }) => {
