@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 
 test.describe("/privacy", () => {
-  test("renders the DRAFT policy, noindex, with this site's services", async ({
+  test("renders the final policy, indexable, with this site's services", async ({
     page,
   }) => {
     const response = await page.goto("/privacy", {
@@ -11,11 +11,8 @@ test.describe("/privacy", () => {
     await expect(page).toHaveTitle(
       "Privacy Policy | 1836 Digital Investment Group",
     );
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
-      "content",
-      "noindex",
-    );
-    await expect(page.getByTestId("privacy-draft")).toBeVisible();
+    await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+    await expect(page.getByTestId("privacy-draft")).toHaveCount(0);
     await expect(
       page.getByRole("heading", { level: 1, name: "Privacy Policy" }),
     ).toBeVisible();
