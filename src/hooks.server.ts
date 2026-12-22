@@ -6,6 +6,8 @@ import type { Handle } from "@sveltejs/kit/hooks";
 // Netlify's own default HSTS and nosniff. Keep the two lists the same:
 // tests/security/headers.spec.ts reads netlify.toml and fails when they differ.
 // The CSP is not here: SvelteKit sends it per response (sveltekit.config.js).
+// This covers every response that reaches `handle`. Kit's own CSRF refusal (a
+// cross-site form POST, 403, plain text) returns before it and gets none.
 const BASELINE_SECURITY_HEADERS: Record<string, string> = {
   "Strict-Transport-Security": "max-age=63072000; includeSubDomains; preload",
   "X-Content-Type-Options": "nosniff",

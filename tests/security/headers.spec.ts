@@ -3,13 +3,9 @@ import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-// netlify.toml's `/*` [[headers]] block reaches only the files Netlify's CDN
-// serves. Every page of this site is rendered by a function
-// (`prerender = false`), and before src/hooks.server.ts existed production
-// sent `/` and `/privacy` with none of these headers but Netlify's own default
-// HSTS and nosniff (measured 2026-12-22). The hook now sets them on rendered
-// responses, and this spec reads the names and values out of netlify.toml so
-// the two lists cannot drift apart. It needs no browser.
+// Holds src/hooks.server.ts (which says why it exists) to netlify.toml's `/*`
+// [[headers]] block: the names and values are read out of the file, so the two
+// lists cannot drift apart. It needs no browser.
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -45,11 +41,20 @@ test("netlify.toml's baseline block is the six headers this spec expects to find
   ]);
 });
 
-for (const path of ["/", "/privacy", "/health", "/no-such-page"]) {
+const routes: [path: string, status: number][] = [
+  ["/", 200],
+  ["/privacy", 200],
+  ["/health", 200],
+  ["/no-such-page", 404],
+];
+
+for (const [path, status] of routes) {
   test(`${path} is served with every baseline security header`, async ({
     request,
   }) => {
     const response = await request.get(path);
+    // A 500 that happened to carry the headers must not pass.
+    expect(response.status(), path).toBe(status);
     const sent = response.headers();
     for (const [name, value] of Object.entries(expected)) {
       expect(sent[name.toLowerCase()], `${path}: ${name}`).toBe(value);
