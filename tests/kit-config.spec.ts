@@ -110,7 +110,7 @@ test.describe("the SvelteKit config reaches the sveltekit() plugin", () => {
       "https://challenges.cloudflare.com",
     );
     // GA4 also needs these two, or it loads and its beacons are blocked: the
-    // hosts are reddoor-maintenance's ANALYTICS_CSP (@reddoorla/maintenance/analytics).
+    // hosts are reddoor-maintenance's ANALYTICS_CSP.
     for (const directive of ["connect-src", "img-src"] as const) {
       expect(csp.directives[directive], directive).toEqual(
         expect.arrayContaining([...ANALYTICS_CSP[directive]]),
@@ -230,7 +230,7 @@ function envReads(
     }
     for (const [, name] of source.matchAll(
       new RegExp(
-        `\\b${binding}\\[\\s*["'\`]([A-Z][A-Z0-9_]*)["'\`]\\s*\\]`,
+        `\\b${binding}(?:\\?\\.)?\\[\\s*["'\`]([A-Z][A-Z0-9_]*)["'\`]\\s*\\]`,
         "g",
       ),
     )) {
@@ -272,6 +272,7 @@ test.describe("environment variables (kit 3 exposes only what src/env.ts declare
       "env.DOTTED;",
       "env?.CHAINED;",
       'env["BRACKETED"];',
+      'env?.["CHAINED_BRACKET"];',
       "const { DESTRUCTURED, RENAMED: r } = env;",
     ].join("\n");
     expect(
@@ -282,6 +283,7 @@ test.describe("environment variables (kit 3 exposes only what src/env.ts declare
       [
         "private:BRACKETED",
         "private:CHAINED",
+        "private:CHAINED_BRACKET",
         "private:DESTRUCTURED",
         "private:DOTTED",
         "private:RENAMED",
