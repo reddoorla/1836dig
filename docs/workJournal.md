@@ -157,3 +157,9 @@ Before the hook existed the four route tests were red and the parser test green.
 On the deploy preview (`deploy-preview-93--1836dig.netlify.app`) `/`, `/privacy`, `/health` and a 404 each sent all six, once each. The preview cannot say whether the hook's HSTS value survives: on `netlify.app` hosts Netlify writes `max-age=31536000; includeSubDomains; preload` on everything, CDN files included. Only `curl -sI https://1836dig.com/` after the promotion answers that, so this entry does not claim the HSTS value is fixed; the other five are.
 
 The same split almost certainly holds on every fleet site whose pages are not prerendered (data-dynamiq's `hooks.server.ts` says so in a comment); that is in the review's findings, not in this PR.
+
+## 2026-12-26 — The config gate catches four more mistakes (`claude/issue-cleanup-16`, into `staging`)
+
+Four review minors on `tests/kit-config.spec.ts`, #31, #32, #33 and #35. Tests only; the site is unchanged. The origin check now runs as a Netlify production build does (`NETLIFY`, `CI`, `CONTEXT`, `NODE_ENV`), because an origin set only there passed before and would have made kit refuse form posts from every host but one. It looks at `paths.origin` alone, so an unrelated `paths: { relative: false }` no longer turns it red. The CSP check covers GA4's `connect-src` and `img-src` hosts, read from maintenance's own `ANALYTICS_CSP`. The guard that refuses `/dev` fixtures on Netlify has a test, with a control for each variable alone. `env?.NAME` counts as a read.
+
+Each was watched red with its defect put back; the table is in the PR.
