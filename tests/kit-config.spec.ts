@@ -17,6 +17,7 @@ import { spawnSync } from "node:child_process";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadConfigFromFile, type Plugin, type PluginOption } from "vite";
+import { ANALYTICS_CSP } from "@reddoorla/maintenance/configs/svelte";
 import { variables } from "../src/env";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -46,11 +47,32 @@ async function kitOptions(): Promise<Record<string, unknown>> {
   return (setup.api as { options: Record<string, unknown> }).options;
 }
 
+// What a Netlify build sets, so an origin set only there (reddoor-starter's own
+// gate is `CI || NETLIFY`) is caught too. The fixtures variable is cleared,
+// because sveltekit.config.js refuses to load with it on Netlify.
+const NETLIFY_BUILD_ENV = {
+  NETLIFY: "true",
+  CI: "true",
+  CONTEXT: "production",
+  NODE_ENV: "production",
+  URL: "https://www.example.com",
+};
+
 async function withNetlifyEnv<T>(run: () => Promise<T>): Promise<T> {
-  const names = ["URL", "DEPLOY_URL", "DEPLOY_PRIME_URL", "SITE_NAME"] as const;
+  const names = [
+    "URL",
+    "DEPLOY_URL",
+    "DEPLOY_PRIME_URL",
+    "SITE_NAME",
+    "NETLIFY",
+    "CI",
+    "CONTEXT",
+    "NODE_ENV",
+    "VITE_REDDOOR_GATE_FIXTURES",
+  ] as const;
   const saved = Object.fromEntries(names.map((n) => [n, process.env[n]]));
-  Object.assign(process.env, {
-    URL: "https://www.example.com",
+  delete process.env.VITE_REDDOOR_GATE_FIXTURES;
+  Object.assign(process.env, NETLIFY_BUILD_ENV, {
     DEPLOY_URL: "https://6123abc--example-site.netlify.app",
     DEPLOY_PRIME_URL: "https://deploy-preview-4--example-site.netlify.app",
     SITE_NAME: "example-site",
@@ -87,6 +109,13 @@ test.describe("the SvelteKit config reaches the sveltekit() plugin", () => {
     expect(csp.directives["frame-src"]).toContain(
       "https://challenges.cloudflare.com",
     );
+    // GA4 also needs these two, or it loads and its beacons are blocked: the
+    // hosts are reddoor-maintenance's ANALYTICS_CSP.
+    for (const directive of ["connect-src", "img-src"] as const) {
+      expect(csp.directives[directive], directive).toEqual(
+        expect.arrayContaining([...ANALYTICS_CSP[directive]]),
+      );
+    }
   });
 
   test("keeps `$lib` resolving: kit 3 no longer provides it", async () => {
@@ -108,21 +137,62 @@ test.describe("the origin", () => {
       process.execPath,
       [
         "-e",
-        `import("./sveltekit.config.js").then((m) => console.log(JSON.stringify({ paths: m.default.paths ?? null, csrf: m.default.csrf ?? null })))`,
+        `import("./sveltekit.config.js").then((m) => console.log(JSON.stringify({ origin: m.default.paths?.origin ?? null, csrf: m.default.csrf ?? null })))`,
       ],
       {
         cwd: repoRoot,
-        env: { ...process.env, URL: "https://www.example.com" },
+        env: {
+          ...process.env,
+          VITE_REDDOOR_GATE_FIXTURES: "",
+          ...NETLIFY_BUILD_ENV,
+        },
         encoding: "utf-8",
       },
     );
     expect(r.status, r.stderr).toBe(0);
-    expect(JSON.parse(r.stdout)).toEqual({ paths: null, csrf: null });
+    expect(JSON.parse(r.stdout)).toEqual({ origin: null, csrf: null });
     const options = await withNetlifyEnv(kitOptions);
     expect((options.paths as { origin?: string }).origin).toBeUndefined();
     expect(
       (options.csrf as { trustedOrigins: string[] }).trustedOrigins,
     ).toEqual([]);
+  });
+});
+
+// The guard at the top of sveltekit.config.js. Without it a Netlify deploy with
+// the variable set would ship the /dev fixtures.
+test.describe("the /dev fixtures guard", () => {
+  const load = (env: Record<string, string>) =>
+    spawnSync(
+      process.execPath,
+      ["-e", `await import("./sveltekit.config.js")`],
+      {
+        cwd: repoRoot,
+        env: {
+          ...process.env,
+          VITE_REDDOOR_GATE_FIXTURES: "",
+          NETLIFY: "",
+          ...env,
+        },
+        encoding: "utf-8",
+      },
+    );
+
+  test("refuses to load the config with the fixtures on, on Netlify", () => {
+    const r = load({ VITE_REDDOOR_GATE_FIXTURES: "1", NETLIFY: "true" });
+    expect(r.status).not.toBe(0);
+    expect(r.stderr).toContain("VITE_REDDOOR_GATE_FIXTURES is set on Netlify");
+  });
+
+  test("loads it with only one of the two set", () => {
+    const alone: Record<string, string>[] = [
+      { VITE_REDDOOR_GATE_FIXTURES: "1" },
+      { NETLIFY: "true" },
+    ];
+    for (const env of alone) {
+      const r = load(env);
+      expect(r.status, r.stderr).toBe(0);
+    }
   });
 });
 
@@ -140,7 +210,7 @@ function walk(dir: string, out: string[] = []): string[] {
 }
 
 // What a source file reads from "$app/env/<type>": through a namespace import
-// (`env.NAME`, `env["NAME"]`, `const { NAME } = env`) or a named import. Kit 3
+// (`env.NAME`, `env?.NAME`, `env["NAME"]`, `const { NAME } = env`) or a named import. Kit 3
 // exports only the declared names, so any of these on an undeclared name is
 // `undefined` at runtime with at most a build warning.
 function envReads(
@@ -154,13 +224,13 @@ function envReads(
   );
   for (const [, binding, type] of namespaces) {
     for (const [, name] of source.matchAll(
-      new RegExp(`\\b${binding}\\.([A-Z][A-Z0-9_]*)`, "g"),
+      new RegExp(`\\b${binding}\\??\\.([A-Z][A-Z0-9_]*)`, "g"),
     )) {
       add(type, name);
     }
     for (const [, name] of source.matchAll(
       new RegExp(
-        `\\b${binding}\\[\\s*["'\`]([A-Z][A-Z0-9_]*)["'\`]\\s*\\]`,
+        `\\b${binding}(?:\\?\\.)?\\[\\s*["'\`]([A-Z][A-Z0-9_]*)["'\`]\\s*\\]`,
         "g",
       ),
     )) {
@@ -200,7 +270,9 @@ test.describe("environment variables (kit 3 exposes only what src/env.ts declare
       'import * as env from "$app/env/private";',
       'import { NAMED_A, NAMED_B as b } from "$app/env/public";',
       "env.DOTTED;",
+      "env?.CHAINED;",
       'env["BRACKETED"];',
+      'env?.["CHAINED_BRACKET"];',
       "const { DESTRUCTURED, RENAMED: r } = env;",
     ].join("\n");
     expect(
@@ -210,6 +282,8 @@ test.describe("environment variables (kit 3 exposes only what src/env.ts declare
     ).toEqual(
       [
         "private:BRACKETED",
+        "private:CHAINED",
+        "private:CHAINED_BRACKET",
         "private:DESTRUCTURED",
         "private:DOTTED",
         "private:RENAMED",
