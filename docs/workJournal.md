@@ -191,3 +191,9 @@ The fix came from reddoorla/reddoor-starter (#284). The browser test cuts the
 POST; putting the old line back turns it red. The layout now sets
 `data-hydrated`, as the sister sites do, because a click before the script is
 ready posts the form natively and the test could not tell the two apart.
+
+The same PR gives the email box its focus ring back. It carried
+`focus:outline-none`, so a visitor using the keyboard saw only the text cursor
+there. It now gets the browser's own ring, like every other control on the page.
+Browsers ring a text box after a click or a tap too, which every visitor would
+have seen, so the page drops the ring until Tab is pressed again.

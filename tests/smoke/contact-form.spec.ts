@@ -24,3 +24,27 @@ test("a send that gets no answer keeps the address and moves to the reason", asy
     await expect(page.getByLabel("Email")).toHaveValue("buyer@example.com");
   }
 });
+
+// The box had `outline-none`, so only the text cursor showed where the
+// keyboard was.
+test("the address box shows a focus ring to the keyboard and not to a pointer", async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  await page.goto("/");
+  await page.locator("html[data-hydrated]").waitFor({ state: "attached" });
+  const email = page.getByLabel("Email");
+  await page.keyboard.press("Tab");
+  await expect(email).toBeFocused();
+  await expect(email).not.toHaveCSS("outline-style", "none");
+
+  await page.keyboard.press("Tab");
+  await page.getByText("Email", { exact: true }).click();
+  await expect(email).toBeFocused();
+  await expect(email).toHaveCSS("outline-style", "none");
+
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Tab");
+  await expect(email).toBeFocused();
+  await expect(email).not.toHaveCSS("outline-style", "none");
+});

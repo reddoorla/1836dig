@@ -24,7 +24,18 @@
   $effect(() => {
     if (error) errorEl?.focus();
   });
+
+  // Browsers ring a text box after a click or a tap too. Here only the
+  // keyboard gets the ring.
+  let usingPointer = $state(false);
 </script>
+
+<svelte:window
+  onpointerdown={() => (usingPointer = true)}
+  onkeydown={(e) => {
+    if (e.key === "Tab") usingPointer = false;
+  }}
+/>
 
 <svelte:head>
   <title>1836 Digital Investment Group</title>
@@ -107,7 +118,9 @@
             required
             maxlength="256"
             autocomplete="email"
-            class="font-body text-cream border-cream w-60 border-0 border-b-2 bg-transparent pb-1 text-center text-xl font-light focus:outline-none"
+            class="font-body text-cream border-cream w-60 border-0 border-b-2 bg-transparent pb-1 text-center text-xl font-light {usingPointer
+              ? 'outline-none'
+              : ''}"
           />
 
           <!-- Optional Cloudflare Turnstile (dark until PUBLIC_TURNSTILE_SITE_KEY
