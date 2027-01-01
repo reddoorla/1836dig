@@ -28,13 +28,16 @@
   // Browsers ring a text box after a click or a tap too. Here only the
   // keyboard gets the ring.
   let usingPointer = $state(false);
+  // On keyup too: a Tab in from the address bar or a frame is pressed elsewhere.
+  const onTab = (e: KeyboardEvent) => {
+    if (e.key === "Tab") usingPointer = false;
+  };
 </script>
 
 <svelte:window
   onpointerdown={() => (usingPointer = true)}
-  onkeydown={(e) => {
-    if (e.key === "Tab") usingPointer = false;
-  }}
+  onkeydown={onTab}
+  onkeyup={onTab}
 />
 
 <svelte:head>

@@ -196,4 +196,6 @@ The same PR gives the email box its focus ring back. It carried
 `focus:outline-none`, so a visitor using the keyboard saw only the text cursor
 there. It now gets the browser's own ring, like every other control on the page.
 Browsers ring a text box after a click or a tap too, which every visitor would
-have seen, so the page drops the ring until Tab is pressed again.
+have seen, so the page drops the ring until Tab is pressed again. That
+needs the script: someone who clicks the box in the first second or so, before it
+runs, sees the ring until their next click.

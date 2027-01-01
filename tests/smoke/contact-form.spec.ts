@@ -43,6 +43,12 @@ test("the address box shows a focus ring to the keyboard and not to a pointer", 
   await expect(email).toBeFocused();
   await expect(email).toHaveCSS("outline-style", "none");
 
+  // A Tab pressed outside the page arrives as a keyup alone.
+  await page.keyboard.up("Tab");
+  await expect(email).not.toHaveCSS("outline-style", "none");
+
+  await email.click();
+  await expect(email).toHaveCSS("outline-style", "none");
   await page.keyboard.press("Shift+Tab");
   await page.keyboard.press("Tab");
   await expect(email).toBeFocused();
