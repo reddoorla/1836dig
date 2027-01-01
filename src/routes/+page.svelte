@@ -8,7 +8,37 @@
   let { data, form }: { data: PageData; form: ActionData } = $props();
 
   let submitting = $state(false);
+
+  const SEND_ERROR =
+    "We couldn't send that. Check your connection and try again.";
+  /** Set when a send ends in an error instead of the action's own answer (a
+   *  dropped connection, a proxy's error page, a crash). Applying that result
+   *  would swap the page, and the typed address with it, for the error page. */
+  let sendError = $state("");
+  // Gone while a send is in flight, so the same words are announced again.
+  const error = $derived(submitting ? "" : sendError || form?.error);
+
+  /** Focused on a failed send, so a keyboard or screen-reader visitor lands on
+   *  the reason rather than on a button that was disabled while sending. */
+  let errorEl = $state<HTMLElement | null>(null);
+  $effect(() => {
+    if (error) errorEl?.focus();
+  });
+
+  // Browsers ring a text box after a click or a tap too. Here only the
+  // keyboard gets the ring.
+  let usingPointer = $state(false);
+  // On keyup too: a Tab in from the address bar or a frame is pressed elsewhere.
+  const onTab = (e: KeyboardEvent) => {
+    if (e.key === "Tab") usingPointer = false;
+  };
 </script>
+
+<svelte:window
+  onpointerdown={() => (usingPointer = true)}
+  onkeydown={onTab}
+  onkeyup={onTab}
+/>
 
 <svelte:head>
   <title>1836 Digital Investment Group</title>
@@ -50,18 +80,22 @@
           class="flex flex-col items-center"
           use:enhance={() => {
             submitting = true;
-            return async ({ update }) => {
-              await update();
+            sendError = "";
+            return async ({ result, update }) => {
+              if (result.type === "error") sendError = SEND_ERROR;
+              else await update();
               submitting = false;
             };
           }}
         >
-          {#if form?.error}
+          {#if error}
             <p
+              bind:this={errorEl}
               role="alert"
+              tabindex="-1"
               class="font-body mb-4 bg-[#ffdede] px-4 py-2 font-light text-black"
             >
-              {form.error}
+              {error}
             </p>
           {/if}
 
@@ -87,7 +121,9 @@
             required
             maxlength="256"
             autocomplete="email"
-            class="font-body text-cream border-cream w-60 border-0 border-b-2 bg-transparent pb-1 text-center text-xl font-light focus:outline-none"
+            class="font-body text-cream border-cream w-60 border-0 border-b-2 bg-transparent pb-1 text-center text-xl font-light {usingPointer
+              ? 'outline-none'
+              : ''}"
           />
 
           <!-- Optional Cloudflare Turnstile (dark until PUBLIC_TURNSTILE_SITE_KEY
