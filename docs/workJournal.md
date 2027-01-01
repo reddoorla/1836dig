@@ -171,3 +171,23 @@ Each was watched red with its defect put back; the table is in the PR.
 `main-gate.yml` is the current shared template (reddoorla/reddoor-maintenance#1897). `.gitignore`, `.prettierignore` and a new `lighthouserc.json` match the shared versions, and `eslint.config.js` calls the shared config instead of spelling the same rules out (reddoorla/reddoor-maintenance#1007). ESLint finds nothing new.
 
 `@fontsource/baskervville`, the heading's font, goes from 5 to 6. Version 6 ships a re-cut file (17,392 bytes against 18,088) and drops the old `.woff` copy. Screenshots of `/` and `/privacy` on both versions at 1280, 900 and 390 differ by 0 pixels. TypeScript 7 and `@types/node` 26 stay behind by earlier fleet decisions.
+
+## 2027-01-01: a send that gets no answer keeps what was typed (`fix/keep-message-on-dropped-send`, into `staging`)
+
+When the connection drops while the form is sending, SvelteKit hands the form an
+`error` result, and applying one swaps the whole page for "500 Internal Error".
+The visitor lost the message and was told nothing useful. Reproduced in a
+browser on this site's production build by cutting the POST: the form was gone
+and nothing had been sent. The page now stays as it is, with everything typed
+still in it, and says "We couldn't send that. Check your connection and try
+again." Pressing send again with the connection back delivered the message once,
+whole.
+
+Focus moves to the error, which is the form's first row. Before, a refused send
+moved nothing. An old error is taken away while a new send is running, so the
+same words are announced again.
+
+The fix came from reddoorla/reddoor-starter (#284). The browser test cuts the
+POST; putting the old line back turns it red. The layout now sets
+`data-hydrated`, as the sister sites do, because a click before the script is
+ready posts the form natively and the test could not tell the two apart.

@@ -8,6 +8,22 @@
   let { data, form }: { data: PageData; form: ActionData } = $props();
 
   let submitting = $state(false);
+
+  const SEND_ERROR =
+    "We couldn't send that. Check your connection and try again.";
+  /** Set when a send got no answer from the action (a dropped connection, a
+   *  proxy's own error page). Applying that result would swap the page, and the
+   *  typed message with it, for the site's error page. */
+  let sendError = $state("");
+  // Gone while a send is in flight, so the same words are announced again.
+  const error = $derived(submitting ? "" : sendError || form?.error);
+
+  /** Focused on a failed send, so a keyboard or screen-reader visitor lands on
+   *  the reason rather than on a button that was disabled while sending. */
+  let errorEl = $state<HTMLElement | null>(null);
+  $effect(() => {
+    if (error) errorEl?.focus();
+  });
 </script>
 
 <svelte:head>
@@ -50,18 +66,22 @@
           class="flex flex-col items-center"
           use:enhance={() => {
             submitting = true;
-            return async ({ update }) => {
-              await update();
+            sendError = "";
+            return async ({ result, update }) => {
+              if (result.type === "error") sendError = SEND_ERROR;
+              else await update();
               submitting = false;
             };
           }}
         >
-          {#if form?.error}
+          {#if error}
             <p
+              bind:this={errorEl}
               role="alert"
+              tabindex="-1"
               class="font-body mb-4 bg-[#ffdede] px-4 py-2 font-light text-black"
             >
-              {form.error}
+              {error}
             </p>
           {/if}
 
