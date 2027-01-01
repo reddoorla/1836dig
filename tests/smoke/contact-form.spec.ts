@@ -6,6 +6,8 @@ import { test, expect } from "@playwright/test";
 test("a send that gets no answer keeps the address and moves to the reason", async ({
   page,
 }) => {
+  // A cold dev server can take 30s to hydrate the page.
+  test.setTimeout(60_000);
   await page.route("**/*", (route) =>
     route.request().method() === "POST"
       ? route.abort("internetdisconnected")

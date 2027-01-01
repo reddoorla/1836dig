@@ -176,7 +176,7 @@ Each was watched red with its defect put back; the table is in the PR.
 
 When the connection drops while the form is sending, SvelteKit hands the form an
 `error` result, and applying one swaps the whole page for "500 Internal Error".
-The visitor lost the message and was told nothing useful. Reproduced in a
+The visitor lost the address and was told nothing useful. Reproduced in a
 browser on this site's production build by cutting the POST: the form was gone
 and nothing had been sent. The page now stays as it is, with everything typed
 still in it, and says "We couldn't send that. Check your connection and try
