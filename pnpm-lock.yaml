@@ -172,11 +172,11 @@ importers:
   .:
     dependencies:
       '@fontsource/baskervville':
-        specifier: ^5.2.5
-        version: 5.3.1
+        specifier: ^6.0.2
+        version: 6.0.2
       '@reddoorla/maintenance':
-        specifier: ^0.104.1
-        version: 0.104.1(@sveltejs/kit@3.7.0(@sveltejs/vite-plugin-svelte@7.4.0(svelte@5.63.0(@typescript-eslint/types@8.79.0))(vite@8.4.6(@types/node@24.19.5)(jiti@2.7.0)))(svelte@5.63.0(@typescript-eslint/types@8.79.0))(typescript@6.0.3)(vite@8.4.6(@types/node@24.19.5)(jiti@2.7.0)))(jiti@2.7.0)(playwright-core@1.66.1)(svelte@5.63.0(@typescript-eslint/types@8.79.0))(typescript@6.0.3)
+        specifier: ^0.127.0
+        version: 0.127.0(@sveltejs/kit@3.7.0(@sveltejs/vite-plugin-svelte@7.4.0(svelte@5.63.0(@typescript-eslint/types@8.79.0))(vite@8.4.6(@types/node@24.19.5)(jiti@2.7.0)))(svelte@5.63.0(@typescript-eslint/types@8.79.0))(typescript@6.0.3)(vite@8.4.6(@types/node@24.19.5)(jiti@2.7.0)))(@typescript-eslint/types@8.79.0)(jiti@2.7.0)(playwright-core@1.66.1)(typescript@6.0.3)
       '@tailwindcss/vite':
         specifier: ^4.3.0
         version: 4.3.5(vite@8.4.6(@types/node@24.19.5)(jiti@2.7.0))
@@ -292,8 +292,8 @@ packages:
     resolution: {integrity: sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
 
-  '@fontsource/baskervville@5.3.1':
-    resolution: {integrity: sha512-cMc6u7PDmIqCHbQKIChV7exNDyEgz3jrnX51CdM72sKdnUg8o7HdXgTOfvdGK19izx6JmPnyAmG4cPYMYw/e/Q==}
+  '@fontsource/baskervville@6.0.2':
+    resolution: {integrity: sha512-RgbQyZwf6UR+vrvSBqz78a5OT77g6jBJUkSvMr1fZX5lZjR1nM5AXjGYdNpbNRAboHEx8Qa9OWxDXHvhyqtmWQ==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -358,12 +358,12 @@ packages:
   '@polka/url@1.0.0-next.29':
     resolution: {integrity: sha512-wwQAWhWSuHaag8c4q/KN/vCoeOJYshAIvMQwD4GpSb3OiZklFfvAgmj0VCBBImRpuF/aFgIRzllXlVX93Jevww==}
 
-  '@reddoorla/maintenance@0.104.1':
-    resolution: {integrity: sha512-OkoIVD5lqEymfzR9iAXOyGGDtCGi6/dVP3ILeeXfsocvdrG04CaHicB5IHGK9ZN5wHx6j1ICSSsSAhgMWPtc8g==}
+  '@reddoorla/maintenance@0.127.0':
+    resolution: {integrity: sha512-gpZhTCNXoNa4htdhCRpNWdowhftL2ep9MAezT5GpN3kpOz61UGYpHmb3AyVlMDcDjUHeuZ8oshtLTrKBN0TAkg==}
     engines: {node: '>=20'}
     hasBin: true
     peerDependencies:
-      '@sveltejs/kit': ^2.0.0
+      '@sveltejs/kit': ^2.0.0 || ^3.0.0
     peerDependenciesMeta:
       '@sveltejs/kit':
         optional: true
@@ -713,6 +713,9 @@ packages:
     resolution: {integrity: sha512-4Dj6M28JB+oAH8kFkTLUo+a2jwOFkuqb3yucU0CANcRRUbxS0cP0nZYCGjcc3BNXwRIsUVmDGgzawme7zvJHvg==}
     engines: {node: '>=12'}
 
+  argparse@2.0.1:
+    resolution: {integrity: sha512-8+9WqebbFzpX9OR+Wa6O29asIogeRMzcGtAINdpMHHyAg10f05aSFVBbcEqGf/PXw1EjAZ+q2/bEBg3DvurK3Q==}
+
   aria-query@5.3.1:
     resolution: {integrity: sha512-Z/ZeOgVl7bcSYZ/u/rh0fOpvEpq//LZmdbkXyc7syVzjPAhfOa9ebsdTSjEBDU4vs5nC98Kfduj1uFo0qyET3g==}
     engines: {node: '>= 0.4'}
@@ -1017,6 +1020,10 @@ packages:
 
   jiti@2.7.0:
     resolution: {integrity: sha512-AC/7JofJvZGrrneWNaEnJeOLUx+JlGt7tNa0wZiRPT4MY1wmfKjt2+6O2p2uz2+skll8OZZmJMNqeke7kKbNgQ==}
+    hasBin: true
+
+  js-yaml@4.4.0:
+    resolution: {integrity: sha512-ueUSLMLi98L0BDVu8LWRVFEfiveX33Y6X6OWk8opyvsJ+6SIYeRjipZfhCAbLEab4MYqn++ZVz/4JVaAE0aWAA==}
     hasBin: true
 
   json-schema-traverse@0.4.1:
@@ -1539,7 +1546,7 @@ snapshots:
       '@eslint/core': 1.2.1
       levn: 0.4.1
 
-  '@fontsource/baskervville@5.3.1': {}
+  '@fontsource/baskervville@6.0.2': {}
 
   '@humanfs/core@0.19.2':
     dependencies:
@@ -1596,7 +1603,7 @@ snapshots:
 
   '@polka/url@1.0.0-next.29': {}
 
-  '@reddoorla/maintenance@0.104.1(@sveltejs/kit@3.7.0(@sveltejs/vite-plugin-svelte@7.4.0(svelte@5.63.0(@typescript-eslint/types@8.79.0))(vite@8.4.6(@types/node@24.19.5)(jiti@2.7.0)))(svelte@5.63.0(@typescript-eslint/types@8.79.0))(typescript@6.0.3)(vite@8.4.6(@types/node@24.19.5)(jiti@2.7.0)))(jiti@2.7.0)(playwright-core@1.66.1)(svelte@5.63.0(@typescript-eslint/types@8.79.0))(typescript@6.0.3)':
+  '@reddoorla/maintenance@0.127.0(@sveltejs/kit@3.7.0(@sveltejs/vite-plugin-svelte@7.4.0(svelte@5.63.0(@typescript-eslint/types@8.79.0))(vite@8.4.6(@types/node@24.19.5)(jiti@2.7.0)))(svelte@5.63.0(@typescript-eslint/types@8.79.0))(typescript@6.0.3)(vite@8.4.6(@types/node@24.19.5)(jiti@2.7.0)))(@typescript-eslint/types@8.79.0)(jiti@2.7.0)(playwright-core@1.66.1)(typescript@6.0.3)':
     dependencies:
       '@axe-core/playwright': 4.14.1(playwright-core@1.66.1)
       '@eslint/js': 10.0.1(eslint@10.17.0(jiti@2.7.0))
@@ -1606,20 +1613,22 @@ snapshots:
       eslint-config-prettier: 10.2.0(eslint@10.17.0(jiti@2.7.0))
       eslint-plugin-svelte: 3.24.1(eslint@10.17.0(jiti@2.7.0))(svelte@5.63.0(@typescript-eslint/types@8.79.0))
       globals: 17.15.1
+      js-yaml: 4.4.0
       listr2: 10.2.2
       node-html-parser: 9.0.24
       prettier: 3.10.3
       prettier-plugin-svelte: 4.2.0(prettier@3.10.3)(svelte@5.63.0(@typescript-eslint/types@8.79.0))
+      svelte: 5.63.0(@typescript-eslint/types@8.79.0)
       tinyglobby: 0.2.17
       typescript-eslint: 8.79.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)
     optionalDependencies:
       '@sveltejs/kit': 3.7.0(@sveltejs/vite-plugin-svelte@7.4.0(svelte@5.63.0(@typescript-eslint/types@8.79.0))(vite@8.4.6(@types/node@24.19.5)(jiti@2.7.0)))(svelte@5.63.0(@typescript-eslint/types@8.79.0))(typescript@6.0.3)(vite@8.4.6(@types/node@24.19.5)(jiti@2.7.0))
     transitivePeerDependencies:
+      - '@typescript-eslint/types'
       - '@typescript/native'
       - jiti
       - playwright-core
       - supports-color
-      - svelte
       - ts-node
       - tsrs
       - typescript
@@ -1908,6 +1917,8 @@ snapshots:
 
   ansi-styles@6.2.3: {}
 
+  argparse@2.0.1: {}
+
   aria-query@5.3.1: {}
 
   axe-core@4.14.1: {}
@@ -2192,6 +2203,10 @@ snapshots:
   isexe@2.0.0: {}
 
   jiti@2.7.0: {}
+
+  js-yaml@4.4.0:
+    dependencies:
+      argparse: 2.0.1
 
   json-schema-traverse@0.4.1: {}
 

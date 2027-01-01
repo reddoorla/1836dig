@@ -12,3 +12,12 @@ vite.config.*.timestamp-*
 /.reddoor-a11y
 /test-results
 /playwright-report
+
+# canonical entries from @reddoorla/maintenance sync-configs
+dist/
+coverage/
+.vitest-cache/
+.lighthouseci/
+.tsbuildinfo
+*.log
+.reddoor-a11y-spec-*/

@@ -163,3 +163,11 @@ The same split almost certainly holds on every fleet site whose pages are not pr
 Four review minors on `tests/kit-config.spec.ts`, #31, #32, #33 and #35. Tests only; the site is unchanged. The origin check now runs as a Netlify production build does (`NETLIFY`, `CI`, `CONTEXT`, `NODE_ENV`), because an origin set only there passed before and would have made kit refuse form posts from every host but one. It looks at `paths.origin` alone, so an unrelated `paths: { relative: false }` no longer turns it red. The CSP check covers GA4's `connect-src` and `img-src` hosts, read from maintenance's own `ANALYTICS_CSP`. The guard that refuses `/dev` fixtures on Netlify has a test, with a control for each variable alone. `env?.NAME` counts as a read.
 
 Each was watched red with its defect put back; the table is in the PR.
+
+## 2027-01-01 — The fleet's current tools, configs, gate and heading font (`chore/tools-0127-and-gate`, into `staging`)
+
+`@reddoorla/maintenance` goes from 0.104.1 to 0.127.0. From that version on, a stored message sends Google Analytics one `generate_lead` event with the form's type ("contact") and nothing the visitor wrote. The privacy page lists what Analytics measures, so it now says: "It also counts when a contact form is sent, but not what you write in it." The operator approved the sentence for every site that sends the event (reddoor-workspace `decisions/2026-12-29-2145-julia-privacy-lead-event.md`). The page is dated January 4, 2027, the day the promotion is meant to merge; if it slips, the date moves first.
+
+`main-gate.yml` is the current shared template (reddoorla/reddoor-maintenance#1897). `.gitignore`, `.prettierignore` and a new `lighthouserc.json` match the shared versions, and `eslint.config.js` calls the shared config instead of spelling the same rules out (reddoorla/reddoor-maintenance#1007). ESLint finds nothing new.
+
+`@fontsource/baskervville`, the heading's font, goes from 5 to 6. Version 6 ships a re-cut file (17,392 bytes against 18,088) and drops the old `.woff` copy. Screenshots of `/` and `/privacy` on both versions at 1280, 900 and 390 differ by 0 pixels. TypeScript 7 and `@types/node` 26 stay behind by earlier fleet decisions.
