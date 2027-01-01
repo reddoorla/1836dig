@@ -15,8 +15,8 @@
     "test:smoke": "playwright install chromium && playwright test"
   },
   "dependencies": {
-    "@fontsource/baskervville": "^5.2.5",
-    "@reddoorla/maintenance": "^0.104.1",
+    "@fontsource/baskervville": "^6.0.2",
+    "@reddoorla/maintenance": "^0.127.0",
     "@tailwindcss/vite": "^4.3.0"
   },
   "devDependencies": {
